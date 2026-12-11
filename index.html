@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний 2D изометрический офис — Курсовой проект</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 50% 45%, #f4f1ec 0%, #dcd6cd 65%, #bfb7ac 100%);
+      color: #1f2430;
+      transition: background 0.6s ease;
+    }
+
+    body.evening {
+      background: radial-gradient(circle at 50% 45%, #1d263b 0%, #101624 65%, #080b12 100%);
+      color: #f1f5f9;
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #scene-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Плашка студенческого проекта в левом верхнем углу */
+    .project-badge {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    body.evening .project-badge {
+      background: rgba(23, 30, 46, 0.86);
+      border-color: #334155;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    .badge-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: #64748b;
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    body.evening .badge-sub {
+      color: #94a3b8;
+    }
+
+    .fps-pill {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    body.evening .fps-pill {
+      background: #334155;
+      color: #38bdf8;
+    }
+
+    /* Всплывающая подсказка при hover */
+    #tooltip {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -130%) scale(0.95);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid #fbbf24;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    #tooltip.show {
+      opacity: 1;
+      transform: translate(-50%, -142%) scale(1);
+    }
+
+    /* Панель «Мастерская ёлки» */
+    #customizer {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: min(305px, 90vw);
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      z-index: 25;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(10px);
+      transform: translateX(115%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+    }
+
+    body.evening #customizer {
+      background: rgba(22, 29, 44, 0.92);
+      border-color: #334155;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    #customizer.open {
+      transform: translateX(0);
+    }
+
+    .cust-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .cust-top h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: transparent;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+    }
+
+    .sec-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin: 8px 0 6px;
+    }
+
+    body.evening .sec-title {
+      color: #94a3b8;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(248, 250, 252, 0.7);
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    body.evening .opt-btn {
+      background: rgba(30, 41, 59, 0.75);
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+
+    .opt-btn:hover {
+      border-color: #d97706;
+      transform: translateX(2px);
+    }
+
+    .opt-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .dot-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .mix-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    }
+
+    .mix-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Нижняя панель кнопок */
+    .bottom-toolbar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 7px 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(8px);
+      max-width: 95vw;
+    }
+
+    body.evening .bottom-toolbar {
+      background: rgba(23, 30, 46, 0.88);
+      border-color: #334155;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(241, 245, 249, 0.9);
+      color: #1e293b;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    body.evening .tool-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+
+    .tool-btn:hover {
+      border-color: #f59e0b;
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.active {
+      background: #dc2626;
+      color: #fff;
+      border-color: #fbbf24;
+    }
+
+    .mini-tip {
+      font-size: 0.72rem;
+      color: #64748b;
+      padding: 0 4px;
+    }
+
+    body.evening .mini-tip {
+      color: #94a3b8;
+    }
+
+    @media (max-width: 680px) {
+      .mini-tip {
+        width: 100%;
+        text-align: center;
+        font-size: 0.68rem;
+      }
+      #customizer {
+        top: auto;
+        bottom: 92px;
+        right: 50%;
+        transform: translateX(50%) translateY(130%);
+        max-height: 55vh;
+      }
+      #customizer.open {
+        transform: translateX(50%) translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="project-badge">
+    <div class="badge-title">🎄 Изометрический офис 2D • Курсовой проект</div>
+    <div class="badge-sub">
+      <span>HTML5 Canvas 2D • Проекция 2:1</span>
+      <span class="fps-pill" id="fps-counter">60 FPS</span>
+    </div>
+  </div>
+
+  <div id="tooltip">🎄 Новогодняя ёлка — зажмите (0.5с), чтобы нарядить</div>
+
+  <aside id="customizer">
+    <div class="cust-top">
+      <h2>🎨 Мастерская ёлки</h2>
+      <button type="button" class="close-btn" id="btn-close-cust">✕</button>
+    </div>
+    <div class="sec-title">Скин хвои</div>
+    <div class="opt-list" id="skin-options"></div>
+    <div class="sec-title">Украшения и гирлянда</div>
+    <div class="opt-list" id="decor-options"></div>
+    <button type="button" class="mix-btn" id="btn-random-mix">🎲 Случайный микс</button>
+  </aside>
+
+  <canvas id="scene-canvas"></canvas>
+
+  <div class="bottom-toolbar">
+    <button type="button" class="tool-btn" id="btn-theme">☀️ День</button>
+    <button type="button" class="tool-btn" id="btn-all-lights">✨ Зажечь всё</button>
+    <button type="button" class="tool-btn" id="btn-open-cust">🎨 Скин ёлки</button>
+    <button type="button" class="tool-btn" id="btn-reset-view">🔄 Сброс вида</button>
+    <span class="mini-tip">Зажмите ёлку (0.5с) для смены скина • Наведите на подарки и камин</span>
+  </div>
+
+  <script>
+    window.addEventListener('load', () => {
+      const canvas = document.getElementById('scene-canvas');
+      const ctx = canvas.getContext('2d');
+      const tooltipEl = document.getElementById('tooltip');
+      const fpsEl = document.getElementById('fps-counter');
+      const customizerEl = document.getElementById('customizer');
+
+      // =========================================================================
+      // 1. НАСТРОЙКИ КАМЕРЫ, ИЗОМЕТРИИ И СОСТОЯНИЯ СЦЕНЫ
+      // =========================================================================
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      const cam = {
+        x: 0,
+        y: 35,
+        zoom: 1,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      const state = {
+        evening: false,
+        allLit: false,
+        hoveredId: null,
+        holdTarget: false,
+        holdProgress: 0,
+        holdDone: false,
+        burstTimer: 0,
+        mouseX: -999,
+        mouseY: -999
+      };
+
+      // Масштаб изометрической сетки (10 x 10 единиц)
+      const TILE_W = 46;
+      const TILE_H = 23;
+      const Z_SCALE = 38;
+
+      // Базовая изометрическая проекция (x — вправо-вниз, y — влево-вниз, z — вверх)
+      function toIso(x, y, z = 0) {
+        return {
+          x: (x - y) * TILE_W,
+          y: (x + y) * TILE_H - z * Z_SCALE
+        };
+      }
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        // Автоподстройка масштаба под экран
+        const minSide = Math.min(width, height);
+        cam.zoom = Math.max(0.58, Math.min(1.22, minSide / 820));
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // =========================================================================
+      // 2. СКИНЫ ЁЛКИ (5 ШТ) И НАБОРЫ УКРАШЕНИЙ (5 ШТ)
+      // =========================================================================
+      const TREE_SKINS = [
+        {
+          id: 'classic',
+          name: 'Классическая',
+          swatch: '#1e6b3b',
+          leftCol: '#185930',
+          rightCol: '#247a44',
+          strokeCol: '#0f3b1f',
+          snowCaps: false,
+          snowFall: false,
+          neonEdge: false
+        },
+        {
+          id: 'snowy',
+          name: 'Заснеженная',
+          swatch: 'linear-gradient(135deg, #ffffff 50%, #2d6a4f 50%)',
+          leftCol: '#245c43',
+          rightCol: '#347d5c',
+          strokeCol: '#173d2c',
+          snowCaps: true,
+          snowFall: true,
+          neonEdge: false
+        },
+        {
+          id: 'blue',
+          name: 'Голубая ель',
+          swatch: '#3b82a6',
+          leftCol: '#2c6482',
+          rightCol: '#428eb5',
+          strokeCol: '#1b3f52',
+          snowCaps: false,
+          snowFall: false,
+          neonEdge: false
+        },
+        {
+          id: 'gold',
+          name: 'Золотая',
+          swatch: '#eab308',
+          leftCol: '#b47b09',
+          rightCol: '#eab308',
+          strokeCol: '#784f04',
+          snowCaps: false,
+          snowFall: false,
+          neonEdge: false
+        },
+        {
+          id: 'neon',
+          name: 'Неон / Кибер',
+          swatch: '#312e81',
+          leftCol: '#1e1b4b',
+          rightCol: '#312e81',
+          strokeCol: '#22d3ee',
+          snowCaps: false,
+          snowFall: false,
+          neonEdge: true
+        }
+      ];
+
+      const TREE_DECORS = [
+        {
+          id: 'classic_red',
+          name: 'Классика (Алый и золото)',
+          swatch: 'linear-gradient(135deg, #dc2626 50%, #facc15 50%)',
+          ribbon: '#dc2626',
+          ribbonEdge: '#fde047',
+          baubles: ['#ef4444', '#facc15', '#ffffff', '#3b82f6'],
+          bulbs: ['#fef08a', '#fb7185', '#38bdf8', '#4ade80'],
+          star: '#facc15',
+          style: 'bauble'
+        },
+        {
+          id: 'ice',
+          name: 'Ледяной хрусталь',
+          swatch: 'linear-gradient(135deg, #38bdf8 50%, #ffffff 50%)',
+          ribbon: '#bae6fd',
+          ribbonEdge: '#ffffff',
+          baubles: ['#ffffff', '#7dd3fc', '#38bdf8', '#e0f2fe'],
+          bulbs: ['#ffffff', '#7dd3fc', '#bae6fd', '#38bdf8'],
+          star: '#e0f2fe',
+          style: 'icicle'
+        },
+        {
+          id: 'ginger',
+          name: 'Пряничный уют',
+          swatch: 'linear-gradient(135deg, #b45309 50%, #dc2626 50%)',
+          ribbon: '#fffbeb',
+          ribbonEdge: '#dc2626',
+          baubles: ['#b45309', '#dc2626', '#fbbf24', '#fffbeb'],
+          bulbs: ['#fde68a', '#fb923c', '#f87171', '#fef08a'],
+          star: '#fb923c',
+          style: 'candy'
+        },
+        {
+          id: 'neon_mix',
+          name: 'Неоновый микс',
+          swatch: 'linear-gradient(135deg, #22d3ee 50%, #f43f5e 50%)',
+          ribbon: '#22d3ee',
+          ribbonEdge: '#f43f5e',
+          baubles: ['#22d3ee', '#f43f5e', '#c084fc', '#fde047'],
+          bulbs: ['#22d3ee', '#f43f5e', '#a855f7', '#34d399'],
+          star: '#22d3ee',
+          style: 'ring'
+        },
+        {
+          id: 'rose',
+          name: 'Розовый жемчуг',
+          swatch: 'linear-gradient(135deg, #f472b6 50%, #fff1f2 50%)',
+          ribbon: '#f9a8d4',
+          ribbonEdge: '#fff1f2',
+          baubles: ['#f472b6', '#fff1f2', '#fda4af', '#fde68a'],
+          bulbs: ['#fbcfe8', '#fef08a', '#fda4af', '#ffffff'],
+          star: '#fbcfe8',
+          style: 'bauble'
+        }
+      ];
+
+      let currentSkin = 0;
+      let currentDecor = 0;
+
+      // Простой синтезатор звона колокольчика (Web Audio API)
+      let audioCtx = null;
+      function playChime(freq = 680) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const t = audioCtx.currentTime;
+          [freq, freq * 1.5].forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t + idx * 0.05);
+            gain.gain.setValueAtTime(0.001, t + idx * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.05, t + idx * 0.05 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.05 + 0.45);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t + idx * 0.05);
+            osc.stop(t + idx * 0.05 + 0.48);
+          });
+        } catch (e) {}
+      }
+
+      // Генерация кнопок в панели «Мастерская ёлки»
+      const skinListEl = document.getElementById('skin-options');
+      const decorListEl = document.getElementById('decor-options');
+
+      TREE_SKINS.forEach((sk, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="dot-swatch" style="background:${sk.swatch}"></span><span>${sk.name}</span>`;
+        btn.addEventListener('click', () => {
+          currentSkin = idx;
+          state.burstTimer = 1.0;
+          playChime(650);
+          syncCustomizerUI();
+        });
+        skinListEl.appendChild(btn);
+      });
+
+      TREE_DECORS.forEach((dc, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="dot-swatch" style="background:${dc.swatch}"></span><span>${dc.name}</span>`;
+        btn.addEventListener('click', () => {
+          currentDecor = idx;
+          state.burstTimer = 1.0;
+          playChime(780);
+          syncCustomizerUI();
+        });
+        decorListEl.appendChild(btn);
+      });
+
+      function syncCustomizerUI() {
+        skinListEl.querySelectorAll('.opt-btn').forEach((b, i) => b.classList.toggle('active', i === currentSkin));
+        decorListEl.querySelectorAll('.opt-btn').forEach((b, i) => b.classList.toggle('active', i === currentDecor));
+      }
+      syncCustomizerUI();
+
+      // =========================================================================
+      // 3. БАЗОВЫЕ 2D ИЗОМЕТРИЧЕСКИЕ ПРИМИТИВЫ (ПАРАЛЛЕЛЕПИПЕДЫ, ПЛОСКОСТИ, ЛИНИИ)
+      // =========================================================================
+      function drawIsoBox(x, y, z, dx, dy, dz, topCol, leftCol, rightCol, strokeCol = 'rgba(25, 30, 40, 0.48)', lineWidth = 1) {
+        const p000 = toIso(x, y, z);
+        const p100 = toIso(x + dx, y, z);
+        const p110 = toIso(x + dx, y + dy, z);
+        const p010 = toIso(x, y + dy, z);
+
+        const p001 = toIso(x, y, z + dz);
+        const p101 = toIso(x + dx, y, z + dz);
+        const p111 = toIso(x + dx, y + dy, z + dz);
+        const p011 = toIso(x, y + dy, z + dz);
+
+        ctx.lineWidth = lineWidth;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = strokeCol;
+
+        // Левая грань (сторона +Y)
+        ctx.beginPath();
+        ctx.moveTo(p010.x, p010.y);
+        ctx.lineTo(p110.x, p110.y);
+        ctx.lineTo(p111.x, p111.y);
+        ctx.lineTo(p011.x, p011.y);
+        ctx.closePath();
+        ctx.fillStyle = leftCol;
+        ctx.fill();
+        if (strokeCol) ctx.stroke();
+
+        // Правая грань (сторона +X)
+        ctx.beginPath();
+        ctx.moveTo(p100.x, p100.y);
+        ctx.lineTo(p110.x, p110.y);
+        ctx.lineTo(p111.x, p111.y);
+        ctx.lineTo(p101.x, p101.y);
+        ctx.closePath();
+        ctx.fillStyle = rightCol;
+        ctx.fill();
+        if (strokeCol) ctx.stroke();
+
+        // Верхняя грань (+Z)
+        ctx.beginPath();
+        ctx.moveTo(p001.x, p001.y);
+        ctx.lineTo(p101.x, p101.y);
+        ctx.lineTo(p111.x, p111.y);
+        ctx.lineTo(p011.x, p011.y);
+        ctx.closePath();
+        ctx.fillStyle = topCol;
+        ctx.fill();
+        if (strokeCol) ctx.stroke();
+      }
+
+      function drawIsoPoly(pts, fill, stroke = null, lw = 1) {
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const s = toIso(p[0], p[1], p[2]);
+          if (idx === 0) ctx.moveTo(s.x, s.y);
+          else ctx.lineTo(s.x, s.y);
+        });
+        ctx.closePath();
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.lineWidth = lw;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+      }
+
+      // =========================================================================
+      // 4. ЧАСТИЦЫ: СНЕГ ЗА ОКНОМ, ПАР ОТ КОФЕ, ИСКРЫ ЁЛКИ, КОНФЕТТИ ПОДАРКОВ
+      // =========================================================================
+      const windowSnow = Array.from({ length: 45 }, (_, i) => ({
+        t: (i * 0.17) % 1,
+        y: (i * 0.29) % 1,
+        speed: 0.16 + (i % 5) * 0.03,
+        size: 1.5 + (i % 3) * 0.8
+      }));
+
+      const treeSnowParticles = Array.from({ length: 34 }, (_, i) => ({
+        ang: (i / 34) * Math.PI * 2,
+        rad: 0.45 + (i % 6) * 0.2,
+        y: (i * 0.19) % 1,
+        speed: 0.22 + (i % 4) * 0.04
+      }));
+
+      const treeSparkles = Array.from({ length: 28 }, (_, i) => ({
+        ang: (i / 28) * Math.PI * 2,
+        rad: 0.35 + (i % 5) * 0.25,
+        y: (i * 0.23) % 1,
+        speed: 0.38 + (i % 4) * 0.08
+      }));
+
+      const steamParticles = Array.from({ length: 14 }, (_, i) => ({
+        src: i % 2, // 0 — кофемашина, 1 — кружка на столе
+        p: (i * 0.21) % 1
+      }));
+
+      // =========================================================================
+      // 5. ДАННЫЕ ИНТЕРАКТИВНЫХ ЗОН И ПОДАРКОВ
+      // =========================================================================
+      const hitZones = []; // заполняется каждый кадр для точного 2D hit-test
+
+      const GIFTS = [
+        { id: 'gift0', x: 5.5, y: 4.5, w: 0.56, d: 0.56, h: 0.44, box: '#dc2626', rib: '#facc15', label: '🎁 Подарок от Тайного Санты', lift: 0 },
+        { id: 'gift1', x: 4.8, y: 5.1, w: 0.48, d: 0.48, h: 0.56, box: '#16a34a', rib: '#dc2626', label: '🎁 Сюрприз с бантиком', lift: 0 },
+        { id: 'gift2', x: 3.7, y: 4.9, w: 0.54, d: 0.54, h: 0.38, box: '#f59e0b', rib: '#b91c1c', label: '🎁 Коробка со сладостями', lift: 0 },
+        { id: 'gift3', x: 3.1, y: 4.1, w: 0.5, d: 0.5, h: 0.46, box: '#2563eb', rib: '#fde047', label: '🎁 Зимний набор', lift: 0 },
+        { id: 'gift4', x: 5.6, y: 3.4, w: 0.44, d: 0.44, h: 0.36, box: '#f8fafc', rib: '#dc2626', label: '🎁 Новогодний сувенир', lift: 0 },
+        { id: 'gift5', x: 3.4, y: 2.8, w: 0.46, d: 0.46, h: 0.42, box: '#9333ea', rib: '#facc15', label: '🎁 Волшебный подарок', lift: 0 }
+      ];
+
+      // =========================================================================
+      // 6. ОТРИСОВКА АРХИТЕКТУРЫ: ПОЛ, ПЛИТА, СТЕНЫ, ОКНА, ДВЕРЬ, ДОСКА
+      // =========================================================================
+      function drawFloorAndWalls(t) {
+        const dark = state.evening;
+
+        // Мягкая тень под всей изометрической комнатой
+        const cCenter = toIso(5, 5, -0.35);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(cCenter.x, cCenter.y + 18, 490, 255, 0, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(30, 35, 45, 0.16)';
+        ctx.fill();
+        ctx.restore();
+
+        // Толстая белая основа пола (плита)
+        drawIsoBox(
+          -0.25, -0.25, -0.32,
+          10.5, 10.5, 0.32,
+          dark ? '#cbd5e1' : '#ffffff',
+          dark ? '#94a3b8' : '#e2e8f0',
+          dark ? '#64748b' : '#cbd5e1',
+          dark ? '#475569' : '#94a3b8',
+          1.2
+        );
+
+        // Паркетный пол 10x10 с дощечками
+        const plankCols = dark
+          ? ['#6e5742', '#644e3b', '#786049']
+          : ['#dfc4a2', '#d6b894', '#e5cca9'];
+
+        for (let ix = 0; ix < 10; ix++) {
+          for (let iy = 0; iy < 10; iy++) {
+            const col = plankCols[(ix * 3 + iy * 5) % plankCols.length];
+            drawIsoPoly(
+              [
+                [ix, iy, 0],
+                [ix + 1, iy, 0],
+                [ix + 1, iy + 1, 0],
+                [ix, iy + 1, 0]
+              ],
+              col,
+              dark ? 'rgba(40, 28, 18, 0.35)' : 'rgba(155, 118, 82, 0.28)',
+              0.8
+            );
+            // Линия стыка внутри плитки паркета
+            const m1 = toIso(ix + 0.5, iy, 0);
+            const m2 = toIso(ix + 0.5, iy + 1, 0);
+            ctx.beginPath();
+            ctx.moveTo(m1.x, m1.y);
+            ctx.lineTo(m2.x, m2.y);
+            ctx.strokeStyle = dark ? 'rgba(40, 28, 18, 0.25)' : 'rgba(155, 118, 82, 0.22)';
+            ctx.stroke();
+          }
+        }
+
+        const wallH = 3.65;
+        const wallT = 0.25;
+        const wallTopCol = dark ? '#cbd5e1' : '#ffffff';
+        const wallLeftFace = dark ? '#475569' : '#efe7da';
+        const wallRightFace = dark ? '#334155' : '#e4dacb';
+        const wallStroke = dark ? '#1e293b' : '#b8ad9e';
+
+        // Левая задняя стена (вдоль оси X, y = -0.25..0)
+        drawIsoBox(-0.25, -wallT, 0, 10.25, wallT, wallH, wallTopCol, wallLeftFace, wallRightFace, wallStroke, 1.1);
+        // Правая задняя стена (вдоль оси Y, x = -0.25..0)
+        drawIsoBox(-wallT, 0, 0, wallT, 10.0, wallH, wallTopCol, wallLeftFace, wallRightFace, wallStroke, 1.1);
+
+        // --- ДВУСТВОРЧАТАЯ СТЕКЛЯННАЯ ДВЕРЬ НА ЛЕВОЙ СТЕНЕ (x = 0.7 .. 2.7) ---
+        drawIsoPoly(
+          [[0.7, 0, 0.02], [2.7, 0, 0.02], [2.7, 0, 2.75], [0.7, 0, 2.75]],
+          dark ? 'rgba(253, 230, 138, 0.25)' : 'rgba(255, 250, 240, 0.85)',
+          '#94a3b8',
+          1.6
+        );
+        // Центральный стык и ручки двери
+        const dMidBot = toIso(1.7, 0, 0.02);
+        const dMidTop = toIso(1.7, 0, 2.75);
+        ctx.beginPath();
+        ctx.moveTo(dMidBot.x, dMidBot.y);
+        ctx.lineTo(dMidTop.x, dMidTop.y);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        [1.56, 1.84].forEach((hx) => {
+          const h1 = toIso(hx, 0.02, 1.0);
+          const h2 = toIso(hx, 0.02, 1.65);
+          ctx.beginPath();
+          ctx.moveTo(h1.x, h1.y);
+          ctx.lineTo(h2.x, h2.y);
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        });
+
+        // Два рождественских венка на створках двери
+        [1.2, 2.2].forEach((wx) => drawWallWreath(wx, 0.03, 1.82, 0.28, 'left', t));
+
+        // --- НАСТЕННЫЕ ЧАСЫ И ПОЛКА НА ЛЕВОЙ СТЕНЕ ---
+        const clockPos = toIso(3.45, 0.02, 2.35);
+        ctx.beginPath();
+        ctx.arc(clockPos.x, clockPos.y, 13 * cam.zoom, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#1e293b';
+        ctx.stroke();
+        // Стрелки часов (живые)
+        ctx.beginPath();
+        ctx.moveTo(clockPos.x, clockPos.y);
+        ctx.lineTo(clockPos.x + Math.cos(t * 0.5) * 8 * cam.zoom, clockPos.y + Math.sin(t * 0.5) * 8 * cam.zoom);
+        ctx.moveTo(clockPos.x, clockPos.y);
+        ctx.lineTo(clockPos.x, clockPos.y - 9 * cam.zoom);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Полка над кофе-зоной
+        drawIsoBox(2.95, 0, 2.75, 1.35, 0.24, 0.07, '#854d27', '#5c3317', '#6e3f1f', '#3d200d', 1);
+        drawIsoBox(3.1, 0.03, 2.82, 0.22, 0.16, 0.22, '#dc2626', '#991b1b', '#b91c1c', '#450a0a', 0.8);
+        drawIsoBox(3.42, 0.03, 2.82, 0.25, 0.16, 0.18, '#16a34a', '#14532d', '#15803d', '#052e16', 0.8);
+
+        // --- БОЛЬШОЕ ОКНО НА ЛЕВОЙ СТЕНЕ (x = 5.4 .. 8.0) ---
+        drawIsoWindow('left', 5.4, 8.0, 0.95, 3.05, t);
+
+        // 3 красные/белые новогодние картины у угла (x = 8.4 .. 9.6)
+        drawIsoPoly([[8.4, 0.01, 2.2], [9.0, 0.01, 2.2], [9.0, 0.01, 3.05], [8.4, 0.01, 3.05]], '#dc2626', '#ffffff', 1.5);
+        drawIsoPoly([[9.12, 0.01, 2.2], [9.65, 0.01, 2.2], [9.65, 0.01, 3.05], [9.12, 0.01, 3.05]], '#f8fafc', '#dc2626', 1.5);
+        drawIsoPoly([[8.4, 0.01, 1.45], [9.65, 0.01, 1.45], [9.65, 0.01, 2.05], [8.4, 0.01, 2.05]], '#15803d', '#facc15', 1.4);
+
+        // --- МАРКЕРНАЯ ДОСКА НА ПРАВОЙ СТЕНЕ (y = 0.7 .. 3.1) ---
+        drawWhiteboard(t);
+
+        // --- ДВА ОКНА НА ПРАВОЙ СТЕНЕ ---
+        drawIsoWindow('right', 3.6, 5.9, 0.95, 3.05, t);
+        drawIsoWindow('right', 7.1, 9.4, 0.95, 3.05, t);
+
+        // Картина между правыми окнами
+        drawIsoPoly([[0.01, 6.15, 2.05], [0.01, 6.85, 2.05], [0.01, 6.85, 2.85], [0.01, 6.15, 2.85]], '#1e3a8a', '#f59e0b', 1.6);
+
+        // Хвойные гирлянды над окнами и доской
+        drawWallGarland('left', 5.3, 8.1, 3.18, t);
+        drawWallGarland('right', 0.65, 3.15, 3.12, t);
+        drawWallGarland('right', 3.5, 6.0, 3.18, t);
+        drawWallGarland('right', 7.0, 9.5, 3.18, t);
+      }
+
+      function drawIsoWindow(wall, a1, a2, z1, z2, t) {
+        const dark = state.evening;
+        const mid = (a1 + a2) / 2;
+
+        const drawPane = (s1, s2, hasBlinds) => {
+          const pts = wall === 'left'
+            ? [[s1, 0.01, z1], [s2, 0.01, z1], [s2, 0.01, z2], [s1, 0.01, z2]]
+            : [[0.01, s1, z1], [0.01, s2, z1], [0.01, s2, z2], [0.01, s1, z2]];
+
+          // Зимнее небо за окном
+          drawIsoPoly(pts, dark ? '#0f172a' : '#dbeafe', '#452715', 2.4);
+
+          // Сугробы в нижней части окна
+          const snowPts = wall === 'left'
+            ? [[s1 + 0.04, 0.012, z1 + 0.04], [s2 - 0.04, 0.012, z1 + 0.04], [s2 - 0.04, 0.012, z1 + 0.42], [s1 + 0.04, 0.012, z1 + 0.34]]
+            : [[0.012, s1 + 0.04, z1 + 0.04], [0.012, s2 - 0.04, z1 + 0.04], [0.012, s2 - 0.04, z1 + 0.34], [0.012, s1 + 0.04, z1 + 0.42]];
+          drawIsoPoly(snowPts, dark ? '#94a3b8' : '#ffffff', null);
+
+          // Падающий снег за окном
+          ctx.fillStyle = '#ffffff';
+          windowSnow.forEach((fl, idx) => {
+            const fx = s1 + 0.08 + ((fl.t + idx * 0.07) % 1) * (s2 - s1 - 0.16);
+            const fz = z2 - 0.12 - ((fl.y + t * fl.speed) % 1) * (z2 - z1 - 0.25);
+            const sp = wall === 'left' ? toIso(fx, 0.015, fz) : toIso(0.015, fx, fz);
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, fl.size * cam.zoom * 0.75, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Горизонтальные жалюзи на левой створке
+          if (hasBlinds) {
+            for (let b = 0; b < 9; b++) {
+              const bz = z2 - 0.16 - b * 0.18;
+              const pA = wall === 'left' ? toIso(s1 + 0.05, 0.02, bz) : toIso(0.02, s1 + 0.05, bz);
+              const pB = wall === 'left' ? toIso(s2 - 0.05, 0.02, bz) : toIso(0.02, s2 - 0.05, bz);
+              ctx.beginPath();
+              ctx.moveTo(pA.x, pA.y);
+              ctx.lineTo(pB.x, pB.y);
+              ctx.strokeStyle = dark ? 'rgba(203, 213, 225, 0.45)' : 'rgba(255, 255, 255, 0.85)';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+          }
+        };
+
+        drawPane(a1, mid - 0.03, true);
+        drawPane(mid + 0.03, a2, false);
+      }
+
+      function drawWallWreath(x, y, z, r, wall, t) {
+        const c = toIso(x, y, z);
+        const rx = r * TILE_W * 0.72;
+        const ry = r * Z_SCALE * 0.92;
+        const angle = wall === 'left' ? 0.44 : -0.44;
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 6.5;
+        ctx.strokeStyle = '#15803d';
+        ctx.stroke();
+
+        // Огоньки и ягоды на венке
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + Math.sin(t * 2) * 0.06;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * rx, Math.sin(a) * ry, 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#facc15';
+          ctx.fill();
+        }
+        // Красный бантик снизу
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(0, ry - 2);
+        ctx.lineTo(-7, ry + 6);
+        ctx.lineTo(-4, ry - 4);
+        ctx.moveTo(0, ry - 2);
+        ctx.lineTo(7, ry + 6);
+        ctx.lineTo(4, ry - 4);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWallGarland(wall, a1, a2, z, t) {
+        const steps = 12;
+        const bulbCols = ['#facc15', '#f43f5e', '#38bdf8', '#4ade80'];
+        for (let i = 0; i < steps; i++) {
+          const f1 = i / steps;
+          const f2 = (i + 1) / steps;
+          const pos1 = a1 + (a2 - a1) * f1;
+          const pos2 = a1 + (a2 - a1) * f2;
+          const sag1 = Math.sin(f1 * Math.PI) * 0.14;
+          const sag2 = Math.sin(f2 * Math.PI) * 0.14;
+
+          const p1 = wall === 'left' ? toIso(pos1, 0.04, z - sag1) : toIso(0.04, pos1, z - sag1);
+          const p2 = wall === 'left' ? toIso(pos2, 0.04, z - sag2) : toIso(0.04, pos2, z - sag2);
+
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = '#15803d';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          // Светящаяся лампочка
+          const blink = 0.55 + 0.45 * Math.sin(t * 5 + i * 0.9);
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y + 3, (state.allLit || state.evening ? 3.2 : 2.3), 0, Math.PI * 2);
+          ctx.fillStyle = bulbCols[i % bulbCols.length];
+          ctx.globalAlpha = blink;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function drawWhiteboard(t) {
+        const y1 = 0.75, y2 = 3.05, z1 = 1.45, z2 = 2.95;
+        const isHovered = state.hoveredId === 'board';
+
+        // Рама и полотно доски
+        drawIsoPoly(
+          [[0.02, y1, z1], [0.02, y2, z1], [0.02, y2, z2], [0.02, y1, z2]],
+          '#ffffff',
+          isHovered ? '#f59e0b' : '#94a3b8',
+          isHovered ? 2.4 : 1.8
+        );
+
+        // Лампа подсветки над доской
+        drawIsoBox(0.02, y1 + 0.2, z2 + 0.08, 0.14, y2 - y1 - 0.4, 0.06, '#f8fafc', '#cbd5e1', '#fef08a', '#64748b', 0.8);
+
+        // Студенческие записи маркером в изометрическом наклоне
+        const origin = toIso(0.03, y1 + 0.18, z2 - 0.25);
+        ctx.save();
+        ctx.translate(origin.x, origin.y);
+        // Изометрический сдвиг вдоль правой стены (+Y => +TILE_W, +TILE_H)
+        ctx.transform(1, 0.5, 0, 1, 0, 0);
+
+        ctx.fillStyle = '#dc2626';
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.fillText('Лаба: Изометрия 2D', 0, 0);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '600 8.5px "Inter", sans-serif';
+        ctx.fillText('✓ Проекция toIso(x,y,z)', 0, 14);
+        ctx.fillText('✓ Сортировка глубины', 0, 25);
+        ctx.fillText('★ Сдать до 31.12!', 0, 36);
+
+        // Нарисованная маркером ёлочка справа на доске
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath();
+        ctx.moveTo(86, 4);
+        ctx.lineTo(74, 24);
+        ctx.lineTo(98, 24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(86, 14);
+        ctx.lineTo(71, 36);
+        ctx.lineTo(101, 36);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(86, 2, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Регистрация зоны наведения
+        const pCenter = toIso(0.05, (y1 + y2) / 2, (z1 + z2) / 2);
+        hitZones.push({
+          id: 'board',
+          x: pCenter.x,
+          y: pCenter.y,
+          rx: 56,
+          ry: 38,
+          label: '📋 Маркерная доска — план сдачи курсовой до 31.12'
+        });
+      }
+
+      // =========================================================================
+      // 7. ОТРИСОВКА МЕБЕЛИ, КОФЕ-ЗОНЫ, РАБОЧИХ МЕСТ И РЕСЕПШН (СОРТИРОВКА ПО ГЛУБИНЕ)
+      // =========================================================================
+      function drawCoffeeCorner(t) {
+        const isHov = state.hoveredId === 'coffee';
+        const hi = isHov ? '#fbbf24' : 'rgba(30, 41, 59, 0.45)';
+
+        // Белая тумба под кофемашину (x = 2.9..4.3, y = 0.1..0.85)
+        drawIsoBox(2.9, 0.1, 0, 1.4, 0.75, 0.88, '#ffffff', '#e2e8f0', '#f1f5f9', hi, isHov ? 1.6 : 1);
+
+        // Кофемашина
+        drawIsoBox(3.35, 0.25, 0.88, 0.45, 0.42, 0.44, '#334155', '#0f172a', '#1e293b', '#020617', 1);
+        // Зелёный индикатор кофемашины
+        const led = toIso(3.55, 0.68, 1.18);
+        ctx.beginPath();
+        ctx.arc(led.x, led.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#4ade80';
+        ctx.fill();
+
+        // Красные кружки рядом
+        [3.1, 3.98].forEach((cx) => {
+          drawIsoBox(cx, 0.42, 0.88, 0.14, 0.14, 0.14, '#ef4444', '#b91c1c', '#dc2626', '#450a0a', 0.8);
+        });
+
+        // Высокий белый стеллаж рядом (x = 4.4..5.2, y = 0.1..0.75)
+        drawIsoBox(4.4, 0.1, 0, 0.82, 0.65, 2.35, '#ffffff', '#cbd5e1', '#e2e8f0', hi, isHov ? 1.6 : 1);
+        // Полки с папками и красным боксом
+        drawIsoBox(4.45, 0.15, 0.12, 0.72, 0.56, 0.45, '#ef4444', '#b91c1c', '#dc2626', '#7f1d1d', 0.8);
+        drawIsoBox(4.48, 0.18, 1.25, 0.2, 0.48, 0.35, '#3b82f6', '#1d4ed8', '#2563eb', '#1e3a8a', 0.8);
+        drawIsoBox(4.72, 0.18, 1.25, 0.2, 0.48, 0.35, '#16a34a', '#15803d', '#16a34a', '#14532d', 0.8);
+        drawIsoBox(4.95, 0.18, 1.25, 0.2, 0.48, 0.35, '#f59e0b', '#b45309', '#d97706', '#78350f', 0.8);
+
+        // Пар от кофемашины
+        steamParticles.forEach((st) => {
+          if (st.src !== 0) return;
+          const prog = (st.p + t * (isHov || state.allLit ? 0.55 : 0.28)) % 1;
+          const sp = toIso(3.55 + Math.sin(t * 3 + prog * 5) * 0.06, 0.55, 1.32 + prog * 0.55);
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, (2.2 + prog * 3.5) * cam.zoom, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.sin(prog * Math.PI) * (isHov ? 0.65 : 0.35)})`;
+          ctx.fill();
+        });
+
+        const cIso = toIso(3.9, 0.5, 1.1);
+        hitZones.push({
+          id: 'coffee',
+          x: cIso.x,
+          y: cIso.y,
+          rx: 52,
+          ry: 46,
+          label: '☕ Кофе-пойнт — эспрессо для подготовки к сессии'
+        });
+      }
+
+      function drawFicusAndPoufs(t) {
+        // Фикус в чёрном горшке (x = 1.1, y = 2.6)
+        drawIsoBox(0.85, 2.35, 0, 0.46, 0.46, 0.48, '#334155', '#0f172a', '#1e293b', '#020617', 1);
+        drawIsoBox(1.03, 2.53, 0.48, 0.1, 0.1, 0.65, '#78350f', '#451a03', '#5c2808', '#290f02', 0.8);
+
+        const crown = toIso(1.08, 2.58, 1.48);
+        ctx.beginPath();
+        ctx.ellipse(crown.x, crown.y, 24 * cam.zoom, 32 * cam.zoom, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#15803d';
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#052e16';
+        ctx.stroke();
+
+        // Огоньки на фикусе
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + t * 0.8;
+          ctx.beginPath();
+          ctx.arc(crown.x + Math.cos(a) * 14 * cam.zoom, crown.y + Math.sin(a) * 18 * cam.zoom, 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? '#fde047' : '#fb7185';
+          ctx.fill();
+        }
+
+        // 3 красных круглых пуфика
+        [
+          [0.9, 4.1],
+          [1.65, 5.15],
+          [2.35, 6.2]
+        ].forEach(([px, py]) => {
+          const base = toIso(px, py, 0.08);
+          ctx.beginPath();
+          ctx.ellipse(base.x, base.y, 15 * cam.zoom, 8 * cam.zoom, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#1e293b';
+          ctx.fill();
+
+          const top = toIso(px, py, 0.42);
+          ctx.beginPath();
+          ctx.ellipse(base.x, (base.y + top.y) / 2, 16 * cam.zoom, 13 * cam.zoom, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#dc2626';
+          ctx.fill();
+          ctx.strokeStyle = '#7f1d1d';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.ellipse(top.x, top.y, 16 * cam.zoom, 8.5 * cam.zoom, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#ef4444';
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+
+      function drawLoungeTable(t) {
+        const tx = 2.75, ty = 2.55;
+        const isHov = state.hoveredId === 'lounge';
+
+        // 4 чёрных стула вокруг круглого стола
+        const chairOffsets = [
+          [-0.95, -0.55],
+          [0.55, -0.95],
+          [-0.85, 0.75],
+          [0.75, 0.65]
+        ];
+        chairOffsets.forEach(([ox, oy]) => {
+          drawIsoBox(tx + ox - 0.2, ty + oy - 0.2, 0, 0.4, 0.4, 0.46, '#334155', '#0f172a', '#1e293b', '#020617', 0.9);
+          drawIsoBox(tx + ox - 0.2, ty + oy - 0.2, 0.46, 0.08, 0.4, 0.34, '#1e293b', '#020617', '#0f172a', '#020617', 0.9);
+        });
+
+        // Ножка стола
+        drawIsoBox(tx - 0.12, ty - 0.12, 0, 0.24, 0.24, 0.76, '#334155', '#0f172a', '#1e293b', '#020617', 1);
+
+        // Круглая столешница
+        const topC = toIso(tx, ty, 0.78);
+        ctx.beginPath();
+        ctx.ellipse(topC.x, topC.y, 44 * cam.zoom, 22 * cam.zoom, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fill();
+        ctx.lineWidth = isHov ? 2 : 1.2;
+        ctx.strokeStyle = isHov ? '#f59e0b' : '#475569';
+        ctx.stroke();
+
+        // Тарелка с мандаринами и красные кружки
+        ctx.beginPath();
+        ctx.ellipse(topC.x + 10 * cam.zoom, topC.y + 3 * cam.zoom, 11 * cam.zoom, 5.5 * cam.zoom, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.stroke();
+
+        [
+          [8, 2], [13, 3], [10, 5], [11, 0]
+        ].forEach(([mx, my], idx) => {
+          const bounce = (isHov || state.allLit) ? Math.abs(Math.sin(t * 6 + idx)) * 3 : 0;
+          ctx.beginPath();
+          ctx.arc(topC.x + mx * cam.zoom, topC.y + (my - bounce) * cam.zoom, 3.2 * cam.zoom, 0, Math.PI * 2);
+          ctx.fillStyle = '#f97316';
+          ctx.fill();
+          ctx.strokeStyle = '#c2410c';
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        });
+
+        // Пар над кружками
+        steamParticles.forEach((st) => {
+          if (st.src !== 1) return;
+          const prog = (st.p + t * (isHov || state.allLit ? 0.5 : 0.24)) % 1;
+          ctx.beginPath();
+          ctx.arc(
+            topC.x - 14 * cam.zoom + Math.sin(t * 3 + prog * 5) * 3,
+            topC.y - (4 + prog * 18) * cam.zoom,
+            (2 + prog * 2.5) * cam.zoom,
+            0, Math.PI * 2
+          );
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.sin(prog * Math.PI) * 0.5})`;
+          ctx.fill();
+        });
+
+        hitZones.push({
+          id: 'lounge',
+          x: topC.x,
+          y: topC.y,
+          rx: 46,
+          ry: 28,
+          label: '🍊 Зона отдыха — мандарины и горячий чай'
+        });
+      }
+
+      function drawGlassPartitions() {
+        const h = 2.75;
+        // Перегородка 1 (вдоль оси Y, x = 5.4, y = 0.1..3.2)
+        drawIsoPoly(
+          [[5.4, 0.1, 0], [5.4, 3.2, 0], [5.4, 3.2, h], [5.4, 0.1, h]],
+          'rgba(224, 242, 254, 0.24)',
+          '#94a3b8',
+          1.4
+        );
+        // Перегородка 2 (вдоль оси X, x = 5.4..7.6, y = 3.2)
+        drawIsoPoly(
+          [[5.4, 3.2, 0], [7.6, 3.2, 0], [7.6, 3.2, h], [5.4, 3.2, h]],
+          'rgba(224, 242, 254, 0.24)',
+          '#94a3b8',
+          1.4
+        );
+      }
+
+      function drawWorkstation(id, x, y, dir, hasHedge, t) {
+        const isHov = state.hoveredId === id || state.allLit;
+        const hi = isHov ? '#f59e0b' : 'rgba(30, 41, 59, 0.45)';
+
+        // Офисное кресло
+        const cx = dir === 'right' ? x - 0.45 : x + 0.45;
+        const cy = dir === 'right' ? y + 0.55 : y - 0.35;
+        drawIsoBox(cx, cy, 0, 0.44, 0.44, 0.46, '#334155', '#0f172a', '#1e293b', '#020617', 0.9);
+        drawIsoBox(cx, cy, 0.46, 0.1, 0.44, 0.42, '#1e293b', '#020617', '#0f172a', '#020617', 0.9);
+
+        // Белый стол с тумбой
+        const w = dir === 'right' ? 0.85 : 1.55;
+        const d = dir === 'right' ? 1.55 : 0.85;
+        drawIsoBox(x, y, 0.68, w, d, 0.06, '#ffffff', '#e2e8f0', '#f1f5f9', hi, isHov ? 1.5 : 1);
+        // Ножки и тумба
+        drawIsoBox(x + 0.05, y + 0.05, 0, 0.42, 0.44, 0.68, '#f8fafc', '#cbd5e1', '#e2e8f0', '#64748b', 0.9);
+        drawIsoBox(x + w - 0.14, y + d - 0.14, 0, 0.08, 0.08, 0.68, '#334155', '#0f172a', '#1e293b', '#020617', 0.9);
+
+        // Красный коврик и клавиатура
+        drawIsoBox(x + 0.22, y + 0.25, 0.74, 0.36, 0.55, 0.015, '#dc2626', '#991b1b', '#b91c1c', null);
+        drawIsoBox(x + 0.28, y + 0.35, 0.755, 0.18, 0.38, 0.02, '#1e293b', '#0f172a', '#020617', null);
+
+        // Два монитора с кодом и новогодним таймером
+        [0.2, 0.85].forEach((off, idx) => {
+          const mx = dir === 'right' ? x + 0.56 : x + off;
+          const my = dir === 'right' ? y + off : y + 0.16;
+          const mw = dir === 'right' ? 0.06 : 0.48;
+          const md = dir === 'right' ? 0.48 : 0.06;
+          drawIsoBox(mx, my, 0.84, mw, md, 0.32, '#1e293b', '#0f172a', '#334155', '#020617', 0.9);
+
+          // Светящийся экран монитора
+          const scrPts = dir === 'right'
+            ? [[mx - 0.005, my + 0.04, 0.87], [mx - 0.005, my + md - 0.04, 0.87], [mx - 0.005, my + md - 0.04, 1.13], [mx - 0.005, my + 0.04, 1.13]]
+            : [[mx + 0.04, my + md + 0.005, 0.87], [mx + mw - 0.04, my + md + 0.005, 0.87], [mx + mw - 0.04, my + md + 0.005, 1.13], [mx + 0.04, my + md + 0.005, 1.13]];
+
+          drawIsoPoly(scrPts, idx === 0 ? '#0f172a' : '#7f1d1d', isHov ? '#38bdf8' : null, 1);
+
+          // Строчки кода на экране
+          const p1 = toIso(scrPts[3][0], scrPts[3][1], scrPts[3][2] - 0.06);
+          const p2 = toIso(scrPts[2][0], scrPts[2][1], scrPts[2][2] - 0.06);
+          ctx.beginPath();
+          ctx.moveTo(p1.x + 2, p1.y + 1);
+          ctx.lineTo((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 + 1);
+          ctx.strokeStyle = isHov ? '#4ade80' : '#38bdf8';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        });
+
+        // Зелёная перегородка-клумба перед столом (если есть)
+        if (hasHedge) {
+          drawIsoBox(x, y - 0.32, 0, w, 0.28, 0.82, '#cbd5e1', '#94a3b8', '#b0bac5', '#64748b', 0.9);
+          drawIsoBox(x + 0.03, y - 0.29, 0.82, w - 0.06, 0.22, 0.28, '#16a34a', '#14532d', '#15803d', '#052e16', 0.9);
+        }
+
+        const cPos = toIso(x + w / 2, y + d / 2, 0.7);
+        hitZones.push({
+          id,
+          x: cPos.x,
+          y: cPos.y,
+          rx: 42,
+          ry: 32,
+          label: '💻 Рабочее место программиста — VS Code и новогодний дедлайн'
+        });
+      }
+
+      function drawReceptionAndPlanter(t) {
+        const isHov = state.hoveredId === 'reception' || state.allLit;
+        const hi = isHov ? '#fbbf24' : '#7f1d1d';
+
+        // Длинная бетонная клумба с живой изгородью и гирляндой (x = 4.5..7.9, y = 6.7..7.2)
+        drawIsoBox(4.5, 6.7, 0, 3.4, 0.48, 0.76, '#cbd5e1', '#94a3b8', '#b0bac5', '#475569', 1);
+        drawIsoBox(4.54, 6.74, 0.76, 3.32, 0.4, 0.34, '#16a34a', '#14532d', '#15803d', '#052e16', 1);
+
+        // Огоньки на живой изгороди
+        for (let i = 0; i < 11; i++) {
+          const lx = 4.65 + (i / 10) * 3.1;
+          const lp = toIso(lx, 7.16, 0.92);
+          const pulse = 0.5 + 0.5 * Math.sin(t * (isHov ? 8 : 3) + i * 0.7);
+          ctx.beginPath();
+          ctx.arc(lp.x, lp.y, (isHov ? 3.2 : 2.3), 0, Math.PI * 2);
+          ctx.fillStyle = i % 2 === 0 ? '#facc15' : '#fb7185';
+          ctx.globalAlpha = pulse;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Красно-белая Г-образная стойка ресепшн (x = 4.3..6.5, y = 7.8..9.1)
+        drawIsoBox(4.3, 8.45, 0, 2.25, 0.62, 1.02, '#dc2626', '#991b1b', '#b91c1c', hi, isHov ? 1.8 : 1.1);
+        // Белая светящаяся полоса на фасаде ресепшн
+        drawIsoBox(4.3, 9.06, 0.62, 2.25, 0.02, 0.07, '#ffffff', '#fef08a', '#ffffff', null);
+        // Белая столешница
+        drawIsoBox(4.26, 8.41, 1.02, 2.33, 0.7, 0.07, '#ffffff', '#cbd5e1', '#e2e8f0', '#475569', 1);
+        // Боковое крыло ресепшн
+        drawIsoBox(4.3, 7.75, 0, 0.62, 0.7, 1.18, '#dc2626', '#991b1b', '#b91c1c', hi, 1);
+
+        // Мини-ёлочка и монитор на ресепшн
+        drawIsoBox(4.8, 8.55, 1.09, 0.44, 0.06, 0.28, '#1e293b', '#0f172a', '#334155', '#020617', 0.8);
+        const miniTree = toIso(6.15, 8.75, 1.28);
+        ctx.beginPath();
+        ctx.moveTo(miniTree.x, miniTree.y - 14 * cam.zoom);
+        ctx.lineTo(miniTree.x - 8 * cam.zoom, miniTree.y + 6 * cam.zoom);
+        ctx.lineTo(miniTree.x + 8 * cam.zoom, miniTree.y + 6 * cam.zoom);
+        ctx.closePath();
+        ctx.fillStyle = '#15803d';
+        ctx.fill();
+
+        const rPos = toIso(5.4, 8.6, 0.7);
+        hitZones.push({
+          id: 'reception',
+          x: rPos.x,
+          y: rPos.y,
+          rx: 62,
+          ry: 38,
+          label: '✨ Ресепшн — праздничная стойка и живая изгородь'
+        });
+      }
+
+      // =========================================================================
+      // 8. ГЛАВНЫЙ ГЕРОЙ — ПЫШНАЯ 2D ИЗОМЕТРИЧЕСКАЯ ЁЛКА И 6 ПОДАРКОВ
+      // =========================================================================
+      function drawGift(gift, t) {
+        const isHov = state.hoveredId === gift.id || state.allLit;
+        gift.lift += ((isHov ? 1 : 0) - gift.lift) * 0.16;
+
+        const bounceZ = gift.lift * (0.14 + Math.abs(Math.sin(t * 5.5)) * 0.07);
+        const { x, y, w, d, h, box, rib } = gift;
+
+        // Тень на полу
+        const sh = toIso(x + w / 2, y + d / 2, 0.01);
+        ctx.beginPath();
+        ctx.ellipse(sh.x, sh.y, w * TILE_W * 0.65, d * TILE_H * 0.65, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.fill();
+
+        // Корпус коробки
+        drawIsoBox(x, y, bounceZ, w, d, h, box, shadeColor(box, -24), shadeColor(box, -12), '#1e293b', 1);
+
+        // Вертикальные ленты на коробке
+        drawIsoBox(x + w * 0.4, y, bounceZ, w * 0.2, d, h, rib, shadeColor(rib, -18), shadeColor(rib, -8), null);
+        drawIsoBox(x, y + d * 0.4, bounceZ, w, d * 0.2, h, rib, shadeColor(rib, -18), shadeColor(rib, -8), null);
+
+        // Золотое внутреннее сияние при открытии крышки
+        if (gift.lift > 0.05) {
+          const glowPos = toIso(x + w / 2, y + d / 2, bounceZ + h);
+          const grad = ctx.createRadialGradient(glowPos.x, glowPos.y, 1, glowPos.x, glowPos.y, 24 * cam.zoom);
+          grad.addColorStop(0, `rgba(254, 240, 138, ${gift.lift * 0.95})`);
+          grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(glowPos.x, glowPos.y, 24 * cam.zoom, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Вылетающие звёздочки-конфетти
+          for (let c = 0; c < 5; c++) {
+            const cyc = (t * 1.4 + c * 0.23) % 1;
+            const cp = toIso(
+              x + w / 2 + Math.cos(c * 1.5) * cyc * 0.35,
+              y + d / 2 + Math.sin(c * 1.5) * cyc * 0.35,
+              bounceZ + h + cyc * 0.55
+            );
+            ctx.fillStyle = c % 2 === 0 ? '#facc15' : '#fb7185';
+            ctx.globalAlpha = Math.sin(cyc * Math.PI) * gift.lift;
+            ctx.beginPath();
+            ctx.arc(cp.x, cp.y, 2.6 * cam.zoom, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Крышка коробки (приподнимается и наклоняется при hover)
+        const lidZ = bounceZ + h + gift.lift * 0.16;
+        drawIsoBox(x - 0.03, y - 0.03, lidZ, w + 0.06, d + 0.06, 0.08, shadeColor(box, 10), shadeColor(box, -18), shadeColor(box, -6), '#1e293b', 1);
+        drawIsoBox(x + w * 0.4, y - 0.03, lidZ, w * 0.2, d + 0.06, 0.085, rib, shadeColor(rib, -15), rib, null);
+        drawIsoBox(x - 0.03, y + d * 0.4, lidZ, w + 0.06, d * 0.2, 0.085, rib, shadeColor(rib, -15), rib, null);
+
+        // Бантик сверху крышки
+        const bow = toIso(x + w / 2, y + d / 2, lidZ + 0.1);
+        ctx.fillStyle = rib;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 0.8;
+        [-5, 5].forEach((bx) => {
+          ctx.beginPath();
+          ctx.ellipse(bow.x + bx * cam.zoom, bow.y, 5 * cam.zoom, 3 * cam.zoom, bx < 0 ? -0.3 : 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        const hCenter = toIso(x + w / 2, y + d / 2, bounceZ + h / 2);
+        hitZones.push({
+          id: gift.id,
+          x: hCenter.x,
+          y: hCenter.y,
+          rx: 22,
+          ry: 20,
+          label: gift.label
+        });
+      }
+
+      function drawChristmasTree(t) {
+        const tx = 4.35, ty = 3.95;
+        const skin = TREE_SKINS[currentSkin];
+        const decor = TREE_DECORS[currentDecor];
+        const isActive = state.hoveredId === 'tree' || state.allLit || state.holdTarget || state.burstTimer > 0.05;
+
+        // 1. Круглый праздничный ковёр под ёлкой
+        const rugC = toIso(tx, ty, 0.01);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(rugC.x, rugC.y, 92 * cam.zoom, 46 * cam.zoom, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#991b1b';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#facc15';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(rugC.x, rugC.y, 74 * cam.zoom, 37 * cam.zoom, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fef3c7';
+        ctx.stroke();
+        ctx.restore();
+
+        // Пульсация масштаба при удержании (press-and-hold)
+        const holdScale = state.holdTarget ? 1 + Math.sin(state.holdProgress * Math.PI) * 0.06 : 1;
+
+        ctx.save();
+        ctx.translate(rugC.x, rugC.y);
+        ctx.scale(holdScale, holdScale);
+        ctx.translate(-rugC.x, -rugC.y);
+
+        // 2. Деревянная кадка с золотыми обручами
+        drawIsoBox(tx - 0.32, ty - 0.32, 0.02, 0.64, 0.64, 0.44, '#78350f', '#451a03', '#5c2808', '#1c0a00', 1.1);
+        drawIsoBox(tx - 0.34, ty - 0.34, 0.14, 0.68, 0.68, 0.05, '#facc15', '#ca8a04', '#eab308', null);
+        drawIsoBox(tx - 0.34, ty - 0.34, 0.32, 0.68, 0.68, 0.05, '#facc15', '#ca8a04', '#eab308', null);
+
+        // 3. 8 ярусов хвои с зубчатым краем и светотенью
+        const tiers = 8;
+        for (let i = 0; i < tiers; i++) {
+          const p = i / (tiers - 1);
+          const zBot = 0.45 + i * 0.42;
+          const zTop = zBot + 0.85 * (1 - p * 0.25);
+          const rad = (1.42 * (1 - p * 0.78)) * TILE_W;
+
+          const topPt = toIso(tx, ty, zTop);
+          const botPt = toIso(tx, ty, zBot);
+
+          // Левая половина яруса (в тени)
+          ctx.beginPath();
+          ctx.moveTo(topPt.x, topPt.y);
+          const teeth = 5;
+          for (let k = 0; k <= teeth; k++) {
+            const f = k / teeth;
+            const px = topPt.x - rad * f;
+            const py = botPt.y + Math.sin(f * Math.PI) * 14 - (k % 2 === 1 ? 6 : 0);
+            ctx.lineTo(px, py);
+          }
+          ctx.lineTo(botPt.x, botPt.y + 15);
+          ctx.closePath();
+          ctx.fillStyle = skin.leftCol;
+          ctx.fill();
+          ctx.lineWidth = skin.neonEdge ? 1.4 : 1.1;
+          ctx.strokeStyle = skin.strokeCol;
+          ctx.stroke();
+
+          // Правая половина яруса (на свету)
+          ctx.beginPath();
+          ctx.moveTo(topPt.x, topPt.y);
+          for (let k = 0; k <= teeth; k++) {
+            const f = k / teeth;
+            const px = topPt.x + rad * f;
+            const py = botPt.y + Math.sin(f * Math.PI) * 14 - (k % 2 === 1 ? 6 : 0);
+            ctx.lineTo(px, py);
+          }
+          ctx.lineTo(botPt.x, botPt.y + 15);
+          ctx.closePath();
+          ctx.fillStyle = skin.rightCol;
+          ctx.fill();
+          ctx.stroke();
+
+          // Шапки пушистого снега для заснеженного скина
+          if (skin.snowCaps) {
+            ctx.beginPath();
+            ctx.moveTo(topPt.x, topPt.y);
+            ctx.lineTo(topPt.x - rad * 0.62, (topPt.y + botPt.y) / 2 + 4);
+            ctx.quadraticCurveTo(botPt.x, (topPt.y + botPt.y) / 2 + 12, topPt.x + rad * 0.62, (topPt.y + botPt.y) / 2 + 4);
+            ctx.closePath();
+            ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f0f9ff';
+            ctx.fill();
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+
+        // 4. Спиральная лента гирлянды (5 витков)
+        for (let w = 0; w < 5; w++) {
+          const f = w / 5;
+          const zL = 0.72 + f * 2.55;
+          const zR = zL + 0.34;
+          const rad = (1.28 * (1 - f * 0.76)) * TILE_W;
+          const pL = toIso(tx, ty, zL);
+          const pR = toIso(tx, ty, zR);
+
+          ctx.beginPath();
+          ctx.moveTo(pL.x - rad * 0.88, pL.y + 4);
+          ctx.quadraticCurveTo(pL.x, pL.y + 18, pR.x + rad * 0.82, pR.y + 2);
+          ctx.lineWidth = 5.5;
+          ctx.strokeStyle = decor.ribbon;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = decor.ribbonEdge;
+          ctx.stroke();
+        }
+
+        // 5. 28 огоньков гирлянды + 20 ёлочных игрушек
+        for (let b = 0; b < 28; b++) {
+          const f = (b + 0.4) / 28;
+          const z = 0.65 + f * 2.95;
+          const spread = (1.25 * (1 - f * 0.82)) * TILE_W;
+          const side = Math.sin(b * 2.1) * spread;
+          const bp = toIso(tx, ty, z);
+          const bx = bp.x + side;
+          const by = bp.y + 6;
+
+          const wave = 0.5 + 0.5 * Math.sin(t * (isActive ? 8 : 3) + b * 0.65);
+          const col = decor.bulbs[b % decor.bulbs.length];
+
+          if (isActive || state.evening) {
+            ctx.beginPath();
+            ctx.arc(bx, by, (isActive ? 6.5 : 4.5), 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.globalAlpha = wave * 0.35;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.beginPath();
+          ctx.arc(bx, by, isActive ? 3.1 : 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+        }
+
+        // Игрушки (шары, сосульки, леденцы или неоновые кольца)
+        for (let o = 0; o < 20; o++) {
+          const f = (o + 0.5) / 20;
+          const z = 0.75 + f * 2.75;
+          const spread = (1.15 * (1 - f * 0.8)) * TILE_W;
+          const sway = isActive ? Math.sin(t * 4.5 + o) * 3.2 : Math.sin(t * 1.8 + o) * 0.7;
+          const bx = rugC.x + Math.cos(o * 2.4) * spread + sway;
+          const by = toIso(tx, ty, z).y + 8;
+          const col = decor.baubles[o % decor.baubles.length];
+
+          ctx.fillStyle = col;
+          ctx.strokeStyle = '#1e293b';
+          ctx.lineWidth = 0.8;
+
+          if (decor.style === 'icicle') {
+            ctx.beginPath();
+            ctx.moveTo(bx - 2.5, by - 3);
+            ctx.lineTo(bx + 2.5, by - 3);
+            ctx.lineTo(bx, by + 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (decor.style === 'ring') {
+            ctx.beginPath();
+            ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = col;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            // Блик на шаре
+            ctx.beginPath();
+            ctx.arc(bx - 1.3, by - 1.3, 1.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.75)';
+            ctx.fill();
+          }
+        }
+
+        // 6. Гранёная сияющая звезда на макушке (z = 4.15)
+        const starPos = toIso(tx, ty, 4.12);
+        const starPulse = isActive ? 1.18 + Math.sin(t * 6) * 0.14 : 1 + Math.sin(t * 2.5) * 0.05;
+
+        if (isActive || state.evening) {
+          const sGrad = ctx.createRadialGradient(starPos.x, starPos.y, 2, starPos.x, starPos.y, 28 * starPulse);
+          sGrad.addColorStop(0, decor.star);
+          sGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = sGrad;
+          ctx.beginPath();
+          ctx.arc(starPos.x, starPos.y, 28 * starPulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawStarShape(starPos.x, starPos.y, 5, 13 * starPulse, 5.5 * starPulse, decor.star, '#78350f');
+
+        // 7. Снег вокруг ёлки (если выбран скин «Заснеженная»)
+        if (skin.snowFall) {
+          ctx.fillStyle = '#ffffff';
+          treeSnowParticles.forEach((sp) => {
+            const p = (sp.y + t * sp.speed) % 1;
+            const sx = rugC.x + Math.cos(sp.ang + t * 0.8) * sp.rad * TILE_W;
+            const sy = toIso(tx, ty, 4.1 - p * 4.0).y;
+            ctx.globalAlpha = Math.sin(p * Math.PI) * 0.9;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+        }
+
+        // 8. Золотые искорки при hover / вспышке смены скина
+        if (isActive) {
+          treeSparkles.forEach((sp, idx) => {
+            const p = (sp.y + t * (state.burstTimer > 0 ? 0.95 : sp.speed)) % 1;
+            const spread = 1 + state.burstTimer * 0.6;
+            const sx = rugC.x + Math.cos(sp.ang + t) * sp.rad * TILE_W * spread;
+            const sy = toIso(tx, ty, 0.5 + p * 3.8).y;
+            ctx.fillStyle = idx % 2 === 0 ? '#fde047' : '#ffffff';
+            ctx.globalAlpha = Math.sin(p * Math.PI);
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+        }
+
+        ctx.restore();
+
+        const treeMid = toIso(tx, ty, 2.1);
+        hitZones.push({
+          id: 'tree',
+          x: treeMid.x,
+          y: treeMid.y,
+          rx: 56,
+          ry: 96,
+          label: '🎄 Новогодняя ёлка — зажмите (0.5с), чтобы сменить скин!'
+        });
+      }
+
+      function drawStarShape(cx, cy, spikes, outerR, innerR, fill, stroke) {
+        let rot = (Math.PI / 2) * 3;
+        const step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = 1.1;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+
+      // Затемнение/осветление hex-цвета для 2D граней
+      function shadeColor(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const amt = Math.round(2.55 * percent);
+        const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+        const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00ff) + amt));
+        const B = Math.max(0, Math.min(255, (num & 0x0000ff) + amt));
+        return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+      }
+
+      // =========================================================================
+      // 9. ИНТЕРАКТИВ: МЫШЬ, ЗУМ, ПАНОРАМА, PRESS-AND-HOLD (500 МС) НА ЁЛКЕ
+      // =========================================================================
+      function updateHitTest() {
+        // Переводим экранные координаты мыши в локальные координаты камеры
+        const wx = (state.mouseX - width / 2 - cam.x) / cam.zoom;
+        const wy = (state.mouseY - height / 2 - cam.y) / cam.zoom;
+
+        let found = null;
+        // Проверяем с конца (передний план имеет приоритет)
+        for (let i = hitZones.length - 1; i >= 0; i--) {
+          const z = hitZones[i];
+          const dx = (wx - z.x) / z.rx;
+          const dy = (wy - z.y) / z.ry;
+          if (dx * dx + dy * dy <= 1) {
+            found = z;
+            break;
+          }
+        }
+
+        state.hoveredId = found ? found.id : null;
+        if (found && !state.holdTarget) {
+          tooltipEl.textContent = found.label;
+          tooltipEl.style.left = state.mouseX + 'px';
+          tooltipEl.style.top = state.mouseY + 'px';
+          tooltipEl.classList.add('show');
+          canvas.style.cursor = 'pointer';
+        } else {
+          tooltipEl.classList.remove('show');
+          if (!cam.dragging) canvas.style.cursor = state.holdTarget ? 'progress' : 'grab';
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        state.mouseX = e.clientX;
+        state.mouseY = e.clientY;
+        updateHitTest();
+
+        if (state.hoveredId === 'tree') {
+          state.holdTarget = true;
+          state.holdProgress = 0;
+          state.holdDone = false;
+          tooltipEl.classList.remove('show');
+        } else {
+          cam.dragging = true;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+        }
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        state.mouseX = e.clientX;
+        state.mouseY = e.clientY;
+
+        if (cam.dragging) {
+          cam.x += e.clientX - cam.lastX;
+          cam.y += e.clientY - cam.lastY;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+        } else {
+          updateHitTest();
+        }
+      });
+
+      function stopPointer() {
+        cam.dragging = false;
+        state.holdTarget = false;
+        state.holdProgress = 0;
+      }
+      window.addEventListener('pointerup', stopPointer);
+      window.addEventListener('pointercancel', stopPointer);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        cam.zoom = Math.max(0.5, Math.min(2.1, cam.zoom * factor));
+      }, { passive: false });
+
+      // =========================================================================
+      // 10. КНОПКИ ПАНЕЛИ УПРАВЛЕНИЯ
+      // =========================================================================
+      const btnTheme = document.getElementById('btn-theme');
+      btnTheme.addEventListener('click', () => {
+        state.evening = !state.evening;
+        document.body.classList.toggle('evening', state.evening);
+        btnTheme.classList.toggle('active', state.evening);
+        btnTheme.textContent = state.evening ? '🌙 Вечер' : '☀️ День';
+      });
+
+      const btnAllLights = document.getElementById('btn-all-lights');
+      btnAllLights.addEventListener('click', () => {
+        state.allLit = !state.allLit;
+        btnAllLights.classList.toggle('active', state.allLit);
+        btnAllLights.textContent = state.allLit ? '💡 Приглушить' : '✨ Зажечь всё';
+        if (state.allLit) state.burstTimer = 1.0;
+      });
+
+      document.getElementById('btn-open-cust').addEventListener('click', () => {
+        customizerEl.classList.toggle('open');
+      });
+
+      document.getElementById('btn-close-cust').addEventListener('click', () => {
+        customizerEl.classList.remove('open');
+      });
+
+      document.getElementById('btn-random-mix').addEventListener('click', () => {
+        currentSkin = Math.floor(Math.random() * TREE_SKINS.length);
+        currentDecor = Math.floor(Math.random() * TREE_DECORS.length);
+        state.burstTimer = 1.0;
+        playChime(760);
+        syncCustomizerUI();
+      });
+
+      document.getElementById('btn-reset-view').addEventListener('click', () => {
+        cam.x = 0;
+        cam.y = 35;
+        const minSide = Math.min(width, height);
+        cam.zoom = Math.max(0.58, Math.min(1.22, minSide / 820));
+      });
+
+      // =========================================================================
+      // 11. ГЛАВНЫЙ ЦИКЛ ОТРИСОВКИ CANVAS 2D + FPS СЧЁТЧИК
+      // =========================================================================
+      let lastTime = performance.now();
+      let fpsFrames = 0;
+      let fpsLast = lastTime;
+
+      function render(now) {
+        requestAnimationFrame(render);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const t = now / 1000;
+
+        // Обновление FPS раз в 0.5 сек
+        fpsFrames++;
+        if (now - fpsLast >= 500) {
+          fpsEl.textContent = `${Math.round((fpsFrames * 1000) / (now - fpsLast))} FPS`;
+          fpsFrames = 0;
+          fpsLast = now;
+        }
+
+        // Логика удержания (0.5 сек) на ёлке
+        if (state.holdTarget && !state.holdDone) {
+          state.holdProgress = Math.min(1, state.holdProgress + dt / 0.5);
+          if (state.holdProgress >= 1) {
+            state.holdDone = true;
+            state.burstTimer = 1.0;
+            playChime(740);
+
+            if (!customizerEl.classList.contains('open')) {
+              customizerEl.classList.add('open');
+              currentSkin = currentSkin === 0 ? 1 : (currentSkin + 1) % TREE_SKINS.length;
+            } else {
+              currentSkin = (currentSkin + 1) % TREE_SKINS.length;
+              currentDecor = (currentDecor + 1) % TREE_DECORS.length;
+            }
+            syncCustomizerUI();
+          }
+        }
+
+        if (state.burstTimer > 0) {
+          state.burstTimer = Math.max(0, state.burstTimer - dt * 1.4);
+        }
+
+        // Очистка Canvas и настройка камеры
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.translate(width / 2 + cam.x, height / 2 + cam.y);
+        ctx.scale(cam.zoom, cam.zoom);
+
+        hitZones.length = 0;
+
+        // 1. Пол, плита и задние стены
+        drawFloorAndWalls(t);
+
+        // 2. Объекты интерьера от дальнего угла к переднему (Painter's Algorithm)
+        drawCoffeeCorner(t);
+        drawFicusAndPoufs(t);
+        drawLoungeTable(t);
+
+        // Рабочие места в глубине
+        drawWorkstation('desk1', 6.1, 0.7, 'down', false, t);
+        drawGlassPartitions();
+        drawWorkstation('desk2', 6.1, 3.6, 'down', true, t);
+        drawWorkstation('desk3', 8.4, 2.2, 'right', false, t);
+        drawWorkstation('desk4', 8.4, 5.2, 'right', false, t);
+
+        // 3. Главный герой — Ёлка и 6 подарков вокруг неё (сортируем по x+y)
+        const backGifts = GIFTS.filter((g) => g.x + g.y < 8.3);
+        const frontGifts = GIFTS.filter((g) => g.x + g.y >= 8.3);
+
+        backGifts.forEach((g) => drawGift(g, t));
+        drawChristmasTree(t);
+        frontGifts.forEach((g) => drawGift(g, t));
+
+        // 4. Стойка ресепшн и бетонная клумба на переднем плане
+        drawReceptionAndPlanter(t);
+
+        ctx.restore();
+
+        // 5. Радиальный прогресс-индикатор удержания на Canvas поверх всего
+        if (state.holdTarget && !state.holdDone) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const cx = state.mouseX;
+          const cy = state.mouseY;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 26, -Math.PI / 2, -Math.PI / 2 + state.holdProgress * Math.PI * 2);
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#facc15';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎄', cx, cy + 1);
+        }
+
+        updateHitTest();
+      }
+
+      requestAnimationFrame(render);
+    });
+  </script>
+</body>
+</html>
