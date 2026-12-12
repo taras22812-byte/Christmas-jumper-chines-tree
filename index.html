@@ -3,27 +3,26 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Новогодний 2D изометрический офис — Курсовой проект</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎄 Новогодний офис 2D</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      width: 100vw;
-      height: 100vh;
+    html, body {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      font-family: 'Inter', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: radial-gradient(circle at 50% 45%, #f4f1ec 0%, #dcd6cd 65%, #bfb7ac 100%);
       color: #1f2430;
-      transition: background 0.6s ease;
+      transition: background 0.5s ease, color 0.4s ease;
     }
 
     body.evening {
@@ -32,28 +31,33 @@
     }
 
     #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
       display: block;
-      width: 100%;
-      height: 100%;
+      z-index: 1;
       cursor: grab;
+      touch-action: none;
     }
 
     #scene-canvas:active {
       cursor: grabbing;
     }
 
-    /* Плашка студенческого проекта в левом верхнем углу */
+    /* Плашка сцены в левом верхнем углу */
     .project-badge {
       position: fixed;
-      top: 14px;
-      left: 14px;
+      top: 12px;
+      left: 12px;
       z-index: 10;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.86);
       border: 1.5px solid #cbd5e1;
       border-radius: 12px;
-      padding: 9px 14px;
+      padding: 8px 13px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       pointer-events: none;
       transition: background 0.4s ease, border-color 0.4s ease;
     }
@@ -65,7 +69,7 @@
     }
 
     .badge-title {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -73,13 +77,13 @@
     }
 
     .badge-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.68rem;
       color: #64748b;
-      margin-top: 3px;
+      margin-top: 2px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     body.evening .badge-sub {
@@ -99,24 +103,25 @@
       color: #38bdf8;
     }
 
-    /* Плашка режима перемещения (Sims Build Mode) */
+    /* Плашка режима перемещения (The Sims Build Mode) */
     #build-banner {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
-      transform: translateX(-50%) translateY(-130%);
-      z-index: 22;
+      transform: translateX(-50%) translateY(-150%);
+      z-index: 26;
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(15, 23, 42, 0.92);
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.94);
       color: #f8fafc;
       border: 1.5px solid #22c55e;
-      border-radius: 14px;
-      padding: 8px 14px;
+      border-radius: 13px;
+      padding: 6px 11px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(10px);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
       max-width: 94vw;
       flex-wrap: wrap;
       justify-content: center;
@@ -132,7 +137,7 @@
 
     .build-item-name {
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: #4ade80;
     }
 
@@ -140,22 +145,18 @@
       color: #f87171;
     }
 
-    .build-controls-hint {
-      font-size: 0.74rem;
-      color: #cbd5e1;
-    }
-
     .build-action-btn {
-      padding: 4px 9px;
+      padding: 5px 9px;
       border-radius: 8px;
       border: 1px solid rgba(148, 163, 184, 0.45);
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
-      font-family: 'Inter', sans-serif;
+      font-family: inherit;
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.14s ease;
+      white-space: nowrap;
     }
 
     .build-action-btn:hover {
@@ -163,61 +164,54 @@
       background: #334155;
     }
 
+    .build-action-btn.confirm {
+      background: #16a34a;
+      border-color: #86efac;
+      color: #ffffff;
+    }
+
+    .build-action-btn.confirm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .build-action-btn.delete:hover {
+      border-color: #fb923c;
+      background: #9a3412;
+    }
+
     .build-action-btn.cancel:hover {
       border-color: #ef4444;
       background: #991b1b;
     }
 
-    /* Всплывающая подсказка при hover */
-    #tooltip {
+    /* Боковые панели («Мастерская ёлки» и «Выбор декора») */
+    .side-panel {
       position: fixed;
-      z-index: 20;
-      pointer-events: none;
-      opacity: 0;
-      transform: translate(-50%, -130%) scale(0.95);
-      transition: opacity 0.14s ease, transform 0.14s ease;
-      background: rgba(15, 23, 42, 0.92);
-      color: #f8fafc;
-      border: 1px solid #fbbf24;
-      border-radius: 10px;
-      padding: 6px 12px;
-      font-size: 0.76rem;
-      font-weight: 500;
-      white-space: nowrap;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-    }
-
-    #tooltip.show {
-      opacity: 1;
-      transform: translate(-50%, -142%) scale(1);
-    }
-
-    /* Панель «Мастерская ёлки» */
-    #customizer {
-      position: fixed;
-      top: 14px;
-      right: 14px;
+      top: 12px;
+      right: 12px;
       width: min(305px, 90vw);
-      max-height: calc(100vh - 96px);
+      max-height: calc(100vh - 88px);
       overflow-y: auto;
       z-index: 25;
       background: rgba(255, 255, 255, 0.92);
       border: 1.5px solid #cbd5e1;
       border-radius: 14px;
-      padding: 14px;
+      padding: 13px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
       backdrop-filter: blur(10px);
-      transform: translateX(115%);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+      -webkit-backdrop-filter: blur(10px);
+      transform: translateX(120%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease, border-color 0.4s ease;
     }
 
-    body.evening #customizer {
-      background: rgba(22, 29, 44, 0.92);
+    body.evening .side-panel {
+      background: rgba(22, 29, 44, 0.93);
       border-color: #334155;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     }
 
-    #customizer.open {
+    .side-panel.open {
       transform: translateX(0);
     }
 
@@ -226,12 +220,12 @@
       justify-content: space-between;
       align-items: center;
       padding-bottom: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.3);
     }
 
     .cust-top h2 {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
     }
 
@@ -253,7 +247,7 @@
     }
 
     .sec-title {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -280,10 +274,10 @@
       padding: 7px 10px;
       border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(248, 250, 252, 0.7);
+      background: rgba(248, 250, 252, 0.72);
       color: #1e293b;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.78rem;
+      font-family: inherit;
+      font-size: 0.76rem;
       font-weight: 500;
       cursor: pointer;
       text-align: left;
@@ -291,7 +285,7 @@
     }
 
     body.evening .opt-btn {
-      background: rgba(30, 41, 59, 0.75);
+      background: rgba(30, 41, 59, 0.78);
       color: #e2e8f0;
       border-color: #334155;
     }
@@ -317,6 +311,77 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
 
+    /* Компактная сетка из 4 лаконичных предметов декора */
+    .decor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .decor-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(248, 250, 252, 0.75);
+      color: #1e293b;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    body.evening .decor-card {
+      background: rgba(30, 41, 59, 0.8);
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+
+    .decor-card:hover {
+      border-color: #f59e0b;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .decor-card:active {
+      transform: scale(0.97);
+    }
+
+    .decor-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .decor-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .decor-size {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.62rem;
+      color: #64748b;
+      background: rgba(148, 163, 184, 0.2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    body.evening .decor-size {
+      color: #94a3b8;
+    }
+
+    .decor-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
     .mix-btn {
       width: 100%;
       padding: 8px 12px;
@@ -324,18 +389,44 @@
       border: none;
       background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
       color: #fff;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.78rem;
+      font-family: inherit;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+      transition: filter 0.15s ease;
     }
 
     .mix-btn:hover {
       filter: brightness(1.08);
     }
 
-    /* Нижняя панель кнопок */
+    .clear-decor-btn {
+      width: 100%;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(241, 245, 249, 0.85);
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    body.evening .clear-decor-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+
+    .clear-decor-btn:hover {
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+
+    /* Нижняя панель кнопок (Десктоп — горизонтально по центру) */
     .bottom-toolbar {
       position: fixed;
       bottom: 14px;
@@ -343,6 +434,7 @@
       transform: translateX(-50%);
       z-index: 15;
       display: flex;
+      flex-direction: row;
       flex-wrap: wrap;
       justify-content: center;
       align-items: center;
@@ -353,6 +445,7 @@
       padding: 7px 12px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       max-width: 96vw;
     }
 
@@ -365,13 +458,14 @@
     .tool-btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
-      padding: 6px 11px;
+      padding: 7px 11px;
       border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.4);
-      background: rgba(241, 245, 249, 0.9);
+      background: rgba(241, 245, 249, 0.92);
       color: #1e293b;
-      font-family: 'Inter', sans-serif;
+      font-family: inherit;
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
@@ -380,7 +474,7 @@
     }
 
     body.evening .tool-btn {
-      background: rgba(30, 41, 59, 0.9);
+      background: rgba(30, 41, 59, 0.92);
       color: #f1f5f9;
       border-color: #475569;
     }
@@ -412,24 +506,47 @@
       color: #94a3b8;
     }
 
-    @media (max-width: 780px) {
+    /* Мобильная адаптация: вертикальный столбец кнопок снизу справа */
+    @media (max-width: 768px) {
       .mini-tip {
-        width: 100%;
-        text-align: center;
-        font-size: 0.68rem;
+        display: none;
       }
+
+      .bottom-toolbar {
+        left: auto;
+        right: 12px;
+        bottom: 12px;
+        transform: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 7px;
+        border-radius: 13px;
+        max-width: none;
+      }
+
+      .tool-btn {
+        justify-content: flex-start;
+        padding: 8px 11px;
+        font-size: 0.75rem;
+      }
+
       #build-banner {
-        top: 74px;
+        top: 64px;
+        padding: 6px 10px;
       }
-      #customizer {
-        top: auto;
-        bottom: 92px;
-        right: 50%;
-        transform: translateX(50%) translateY(130%);
-        max-height: 55vh;
+
+      .side-panel {
+        top: 64px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-height: 44vh;
+        transform: translateY(-150%);
       }
-      #customizer.open {
-        transform: translateX(50%) translateY(0);
+
+      .side-panel.open {
+        transform: translateY(0);
       }
     }
   </style>
@@ -437,26 +554,39 @@
 <body>
 
   <div class="project-badge">
-    <div class="badge-title">🎄 Изометрический офис 2D • Курсовой проект</div>
+    <div class="badge-title">🎄 Новогодний офис 2D</div>
     <div class="badge-sub">
-      <span>HTML5 Canvas 2D • Проекция 2:1</span>
+      <span>HTML5 Canvas 2D • Изометрия 2:1</span>
       <span class="fps-pill" id="fps-counter">60 FPS</span>
     </div>
   </div>
 
-  <!-- Верхняя плашка режима строительства / перемещения (The Sims Style) -->
+  <!-- Плашка режима перемещения (The Sims Style) -->
   <div id="build-banner">
     <span class="build-item-name" id="build-item-title">🎄 Новогодняя ёлка</span>
-    <span class="build-controls-hint" id="build-hint-text">Клик по зелёной клетке — поставить • R — повернуть • ПКМ / Esc — отмена</span>
-    <button type="button" class="build-action-btn" id="btn-rotate-item">🔄 Повернуть (R)</button>
+    <button type="button" class="build-action-btn confirm" id="btn-confirm-move">✅ Поставить</button>
+    <button type="button" class="build-action-btn" id="btn-rotate-item">↻ Повернуть (R)</button>
+    <button type="button" class="build-action-btn delete" id="btn-delete-item">🗑 Убрать</button>
     <button type="button" class="build-action-btn cancel" id="btn-cancel-move">✕ Отмена</button>
   </div>
 
-  <div id="tooltip">🎄 Новогодняя ёлка — 2× клик: двигать • зажать (0.5с): скин</div>
-
-  <aside id="customizer">
+  <!-- Панель «Выбор декора» (лаконичный архитектурный стиль) -->
+  <aside id="decor-panel" class="side-panel">
     <div class="cust-top">
-      <h2>🎨 Мастерская ёлки</h2>
+      <h2>🎀 Выбор декора</h2>
+      <button type="button" class="close-btn" id="btn-close-decor">✕</button>
+    </div>
+    <div class="sec-title">Палитра интерьера</div>
+    <div class="opt-list" id="room-theme-options"></div>
+    <div class="sec-title">Добавить на сетку</div>
+    <div class="decor-grid" id="decor-catalog"></div>
+    <button type="button" class="clear-decor-btn" id="btn-reset-layout">🔄 Сброс расстановки</button>
+  </aside>
+
+  <!-- Панель «Мастерская ёлки» -->
+  <aside id="customizer" class="side-panel">
+    <div class="cust-top">
+      <h2>🎄 Мастерская ёлки</h2>
       <button type="button" class="close-btn" id="btn-close-cust">✕</button>
     </div>
     <div class="sec-title">Скин хвои</div>
@@ -470,32 +600,35 @@
 
   <div class="bottom-toolbar">
     <button type="button" class="tool-btn" id="btn-theme">☀️ День</button>
+    <button type="button" class="tool-btn" id="btn-all-lights">✨ Свет</button>
     <button type="button" class="tool-btn" id="btn-grid" title="Показать/скрыть строительную сетку (G)">📐 Сетка</button>
-    <button type="button" class="tool-btn" id="btn-all-lights">✨ Зажечь всё</button>
-    <button type="button" class="tool-btn" id="btn-open-cust">🎨 Скин ёлки</button>
-    <button type="button" class="tool-btn" id="btn-reset-view">🔄 Сброс вида</button>
-    <span class="mini-tip">2× клик по любому предмету — двигать по сетке (Sims) • Зажмите ёлку (0.5с) — скин</span>
+    <button type="button" class="tool-btn" id="btn-open-decor">🎀 Декор</button>
+    <button type="button" class="tool-btn" id="btn-open-cust">🎄 Ёлка</button>
+    <button type="button" class="tool-btn" id="btn-reset-view">🔄 Вид</button>
+    <span class="mini-tip">2× клик/тап по предмету — двигать по сетке • Зажмите ёлку (0.5с) — скин</span>
   </div>
 
   <script>
-    window.addEventListener('load', () => {
+    (function initIsometricOffice() {
       const canvas = document.getElementById('scene-canvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const tooltipEl = document.getElementById('tooltip');
       const fpsEl = document.getElementById('fps-counter');
       const customizerEl = document.getElementById('customizer');
+      const decorPanelEl = document.getElementById('decor-panel');
       const buildBannerEl = document.getElementById('build-banner');
       const buildItemTitleEl = document.getElementById('build-item-title');
-      const buildHintTextEl = document.getElementById('build-hint-text');
+      const btnConfirmMove = document.getElementById('btn-confirm-move');
       const btnRotateItem = document.getElementById('btn-rotate-item');
+      const btnDeleteItem = document.getElementById('btn-delete-item');
       const btnCancelMove = document.getElementById('btn-cancel-move');
 
       // =========================================================================
-      // 1. НАСТРОЙКИ КАМЕРЫ, ИЗОМЕТРИИ И СОСТОЯНИЯ СЦЕНЫ
+      // 1. НАСТРОЙКИ КАМЕРЫ, ИЗОМЕТРИИ 2:1 И СОСТОЯНИЯ СЦЕНЫ
       // =========================================================================
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let width = window.innerWidth;
-      let height = window.innerHeight;
+      let width = window.innerWidth || document.documentElement.clientWidth || 1024;
+      let height = window.innerHeight || document.documentElement.clientHeight || 768;
 
       const cam = {
         x: 0,
@@ -509,28 +642,28 @@
       const state = {
         evening: false,
         allLit: false,
-        gridManual: false, // Включена ли сетка вручную кнопкой / клавишей G
+        gridManual: false,
         hoveredId: null,
-        hoverTile: null,   // Текущая клетка сетки под курсором (шаг 0.5)
+        hoverTile: null,
         holdTarget: false,
         holdProgress: 0,
         holdDone: false,
         burstTimer: 0,
         mouseX: -999,
         mouseY: -999,
-        // Состояние режима перемещения предметов (как в The Sims)
         movingItem: null,
         moveOrig: null,
-        moveValid: true
+        moveIsNew: false,
+        moveValid: true,
+        lastTapTime: 0,
+        lastTapId: null
       };
 
-      // Масштаб изометрической сетки (10 x 10 единиц)
       const ROOM_SIZE = 10;
       const TILE_W = 46;
       const TILE_H = 23;
       const Z_SCALE = 38;
 
-      // Прямая изометрическая проекция (x — вправо-вниз, y — влево-вниз, z — вверх)
       function toIso(x, y, z = 0) {
         return {
           x: (x - y) * TILE_W,
@@ -538,7 +671,6 @@
         };
       }
 
-      // Обратная изометрическая проекция из мировых 2D координат пола (z = 0) в сетку (x, y)
       function fromIso(isoX, isoY) {
         const a = isoX / TILE_W;
         const b = isoY / TILE_H;
@@ -548,26 +680,66 @@
         };
       }
 
-      // Привязка к шагу сетки 0.5 тайла
       function snapHalf(val) {
         return Math.round(val * 2) / 2;
       }
 
       function resizeCanvas() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+        width = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1024);
+        height = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 768);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
         const minSide = Math.min(width, height);
-        cam.zoom = Math.max(0.58, Math.min(1.22, minSide / 820));
+        cam.zoom = Math.max(0.55, Math.min(1.22, minSide / 820));
       }
       window.addEventListener('resize', resizeCanvas);
       resizeCanvas();
 
       // =========================================================================
-      // 2. СКИНЫ ЁЛКИ (5 ШТ) И НАБОРЫ УКРАШЕНИЙ (5 ШТ)
+      // 2. ЕДИНЫЕ ТЕМЫ КОМНАТЫ (4 ШТ), СКИНЫ ЁЛКИ (5 ШТ) И 4 ЛАКОНИЧНЫХ ДЕКОРА
       // =========================================================================
+      const ROOM_THEMES = [
+        {
+          id: 'classic',
+          name: 'Классика',
+          swatch: 'linear-gradient(135deg, #dc2626 50%, #facc15 50%)',
+          primary: '#dc2626',
+          secondary: '#facc15',
+          accent: '#16a34a',
+          bulbs: ['#facc15', '#f43f5e', '#38bdf8', '#4ade80']
+        },
+        {
+          id: 'winter_forest',
+          name: 'Зимний лес',
+          swatch: 'linear-gradient(135deg, #15803d 50%, #eab308 50%)',
+          primary: '#15803d',
+          secondary: '#fef08a',
+          accent: '#166534',
+          bulbs: ['#fef08a', '#facc15', '#4ade80', '#ffffff']
+        },
+        {
+          id: 'scandi',
+          name: 'Скандинавский',
+          swatch: 'linear-gradient(135deg, #0284c7 50%, #ffffff 50%)',
+          primary: '#0284c7',
+          secondary: '#ffffff',
+          accent: '#38bdf8',
+          bulbs: ['#ffffff', '#7dd3fc', '#38bdf8', '#e0f2fe']
+        },
+        {
+          id: 'ginger',
+          name: 'Имбирный',
+          swatch: 'linear-gradient(135deg, #b45309 50%, #be123c 50%)',
+          primary: '#be123c',
+          secondary: '#fbbf24',
+          accent: '#b45309',
+          bulbs: ['#fde68a', '#fb923c', '#f43f5e', '#fef08a']
+        }
+      ];
+
+      let currentRoomTheme = 0;
+
       const TREE_SKINS = [
         {
           id: 'classic',
@@ -578,141 +750,3 @@
           strokeCol: '#0f3b1f',
           snowCaps: false,
           snowFall: false,
-          neonEdge: false
-        },
-        {
-          id: 'snowy',
-          name: 'Заснеженная',
-          swatch: 'linear-gradient(135deg, #ffffff 50%, #2d6a4f 50%)',
-          leftCol: '#245c43',
-          rightCol: '#347d5c',
-          strokeCol: '#173d2c',
-          snowCaps: true,
-          snowFall: true,
-          neonEdge: false
-        },
-        {
-          id: 'blue',
-          name: 'Голубая ель',
-          swatch: '#3b82a6',
-          leftCol: '#2c6482',
-          rightCol: '#428eb5',
-          strokeCol: '#1b3f52',
-          snowCaps: false,
-          snowFall: false,
-          neonEdge: false
-        },
-        {
-          id: 'gold',
-          name: 'Золотая',
-          swatch: '#eab308',
-          leftCol: '#b47b09',
-          rightCol: '#eab308',
-          strokeCol: '#784f04',
-          snowCaps: false,
-          snowFall: false,
-          neonEdge: false
-        },
-        {
-          id: 'neon',
-          name: 'Неон / Кибер',
-          swatch: '#312e81',
-          leftCol: '#1e1b4b',
-          rightCol: '#312e81',
-          strokeCol: '#22d3ee',
-          snowCaps: false,
-          snowFall: false,
-          neonEdge: true
-        }
-      ];
-
-      const TREE_DECORS = [
-        {
-          id: 'classic_red',
-          name: 'Классика (Алый и золото)',
-          swatch: 'linear-gradient(135deg, #dc2626 50%, #facc15 50%)',
-          ribbon: '#dc2626',
-          ribbonEdge: '#fde047',
-          baubles: ['#ef4444', '#facc15', '#ffffff', '#3b82f6'],
-          bulbs: ['#fef08a', '#fb7185', '#38bdf8', '#4ade80'],
-          star: '#facc15',
-          style: 'bauble'
-        },
-        {
-          id: 'ice',
-          name: 'Ледяной хрусталь',
-          swatch: 'linear-gradient(135deg, #38bdf8 50%, #ffffff 50%)',
-          ribbon: '#bae6fd',
-          ribbonEdge: '#ffffff',
-          baubles: ['#ffffff', '#7dd3fc', '#38bdf8', '#e0f2fe'],
-          bulbs: ['#ffffff', '#7dd3fc', '#bae6fd', '#38bdf8'],
-          star: '#e0f2fe',
-          style: 'icicle'
-        },
-        {
-          id: 'ginger',
-          name: 'Пряничный уют',
-          swatch: 'linear-gradient(135deg, #b45309 50%, #dc2626 50%)',
-          ribbon: '#fffbeb',
-          ribbonEdge: '#dc2626',
-          baubles: ['#b45309', '#dc2626', '#fbbf24', '#fffbeb'],
-          bulbs: ['#fde68a', '#fb923c', '#f87171', '#fef08a'],
-          star: '#fb923c',
-          style: 'candy'
-        },
-        {
-          id: 'neon_mix',
-          name: 'Неоновый микс',
-          swatch: 'linear-gradient(135deg, #22d3ee 50%, #f43f5e 50%)',
-          ribbon: '#22d3ee',
-          ribbonEdge: '#f43f5e',
-          baubles: ['#22d3ee', '#f43f5e', '#c084fc', '#fde047'],
-          bulbs: ['#22d3ee', '#f43f5e', '#a855f7', '#34d399'],
-          star: '#22d3ee',
-          style: 'ring'
-        },
-        {
-          id: 'rose',
-          name: 'Розовый жемчуг',
-          swatch: 'linear-gradient(135deg, #f472b6 50%, #fff1f2 50%)',
-          ribbon: '#f9a8d4',
-          ribbonEdge: '#fff1f2',
-          baubles: ['#f472b6', '#fff1f2', '#fda4af', '#fde68a'],
-          bulbs: ['#fbcfe8', '#fef08a', '#fda4af', '#ffffff'],
-          star: '#fbcfe8',
-          style: 'bauble'
-        }
-      ];
-
-      let currentSkin = 0;
-      let currentDecor = 0;
-
-      // Синтезатор звуков (Web Audio API)
-      let audioCtx = null;
-      function playChime(freq = 680, duration = 0.45, vol = 0.05) {
-        try {
-          if (!audioCtx) {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
-          }
-          if (!audioCtx) return;
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-          const t = audioCtx.currentTime;
-          [freq, freq * 1.5].forEach((f, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(f, t + idx * 0.04);
-            gain.gain.setValueAtTime(0.001, t + idx * 0.04);
-            gain.gain.exponentialRampToValueAtTime(vol, t + idx * 0.04 + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.04 + duration);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(t + idx * 0.04);
-            osc.stop(t + idx * 0.04 + duration + 0.03);
-          });
-        } catch (e) {}
-      }
-
-      // Генерация кнопок в панели «Мастерская ёлки»
-      const skinListEl = document.getElementById('skin-opt
